@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Bible Verse Design</title>
+  <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Cinzel:wght@400;700&display=swap" rel="stylesheet"/>
+  <style>
+    /* === Reset & Base === */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'IM Fell English', serif;
+      background: #0d0a07;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      /* Subtle parchment texture via repeating gradient */
+      background-image:
+        radial-gradient(ellipse at 20% 50%, rgba(139,101,57,0.06) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 20%, rgba(212,175,55,0.04) 0%, transparent 60%);
+    }
+
+    /* === Card Container === */
+    .card {
+      background: linear-gradient(160deg, #1c140c 0%, #120e08 100%);
+      border: 1px solid rgba(212,175,55,0.3);
+      border-radius: 4px;
+      padding: 60px 50px;
+      max-width: 680px;
+      width: 100%;
+      position: relative;
+      box-shadow:
+        0 0 60px rgba(212,175,55,0.08),
+        inset 0 0 80px rgba(0,0,0,0.4);
+      text-align: center;
+    }
+
+    /* Corner ornaments */
+    .card::before, .card::after {
+      content: '✦';
+      position: absolute;
+      color: rgba(212,175,55,0.4);
+      font-size: 1.4rem;
+    }
+    .card::before { top: 16px; left: 20px; }
+    .card::after  { bottom: 16px; right: 20px; }
+
+    /* === Title === */
+    .title {
+      font-family: 'Cinzel', serif;
+      color: #d4af37;
+      font-size: 0.75rem;
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      margin-bottom: 32px;
+      opacity: 0.8;
+    }
+
+    /* === Verse Display === */
+    #verse-text {
+      font-style: italic;
+      font-size: 1.55rem;
+      line-height: 1.85;
+      color: #f0e6cc;
+      margin-bottom: 16px;
+      min-height: 100px;
+      transition: opacity 0.5s;
+    }
+
+    #verse-ref {
+      font-family: 'Cinzel', serif;
+      color: #d4af37;
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      margin-bottom: 40px;
+      transition: opacity 0.5s;
+    }
+
+    /* Divider */
+    .divider {
+      width: 80px;
+      height: 1px;
+      background: linear-gradient(to right, transparent, #d4af37, transparent);
+      margin: 0 auto 40px;
+    }
+
+    /* === Buttons === */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    button {
+      font-family: 'Cinzel', serif;
+      font-size: 0.8rem;
+      letter-spacing: 2px;
+      padding: 12px 22px;
+      border: 1px solid rgba(212,175,55,0.5);
+      background: transparent;
+      color: #d4af37;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: background 0.2s, color 0.2s, transform 0.1s;
+    }
+
+    button:hover {
+      background: rgba(212,175,55,0.12);
+      transform: translateY(-1px);
+    }
+
+    button:active { transform: translateY(0); }
+
+    /* Active state for color toggle */
+    button.active {
+      background: rgba(212,175,55,0.2);
+      border-color: #d4af37;
+    }
+
+    /* === Color Picker === */
+    .color-panel {
+      display: none;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 16px;
+    }
+
+    .color-panel.visible { display: flex; }
+
+    .color-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .color-swatch:hover { transform: scale(1.2); border-color: #d4af37; }
+  </style>
+</head>
+<body>
+
+  <!-- ===== BODY CONTENT ===== -->
+  <div class="card">
+    <p class="title">✦ &nbsp; Scripture of the Day &nbsp; ✦</p>
+
+    <!-- Verse text updated by JavaScript -->
+    <p id="verse-text">"For God so loved the world that he gave his one and only Son, that whoever believes in him shall not perish but have eternal life."</p>
+    <p id="verse-ref">— John 3:16</p>
+
+    <div class="divider"></div>
+
+    <!-- Control buttons -->
+    <div class="btn-row">
+      <!-- Button: Show next verse -->
+      <button onclick="nextVerse()">Next Verse</button>
+      <!-- Button: Toggle verse text size -->
+      <button onclick="changeSize()">Change Size</button>
+      <!-- Button: Toggle color picker -->
+      <button id="btn-color" onclick="toggleColorPanel()">Change Color</button>
+      <!-- Button: Toggle italic style -->
+      <button id="btn-italic" onclick="toggleItalic()">Italic</button>
+    </div>
+
+    <!-- Color swatches revealed when Change Color is clicked -->
+    <div class="color-panel" id="color-panel">
+      <div class="color-swatch" style="background:#f0e6cc" onclick="setColor('#f0e6cc')" title="Parchment"></div>
+      <div class="color-swatch" style="background:#d4af37" onclick="setColor('#d4af37')" title="Gold"></div>
+      <div class="color-swatch" style="background:#a8d8ea" onclick="setColor('#a8d8ea')" title="Sky Blue"></div>
+      <div class="color-swatch" style="background:#c8f7c5" onclick="setColor('#c8f7c5')" title="Mint"></div>
+      <div class="color-swatch" style="background:#f4a261" onclick="setColor('#f4a261')" title="Amber"></div>
+      <div class="color-swatch" style="background:#e8c9f1" onclick="setColor('#e8c9f1')" title="Lavender"></div>
+    </div>
+  </div>
+
+  <!-- ===== SCRIPT ===== -->
+  <script>
+    /**
+     * Array of Bible verses.
+     * Each entry has a `text` (the verse content) and a `ref` (the reference).
+     */
+    const verses = [
+      {
+        text: '"For God so loved the world that he gave his one and only Son, that whoever believes in him shall not perish but have eternal life."',
+        ref: '— John 3:16'
+      },
+      {
+        text: '"I can do all this through him who gives me strength."',
+        ref: '— Philippians 4:13'
+      },
+      {
+        text: '"The Lord is my shepherd, I lack nothing."',
+        ref: '— Psalm 23:1'
+      },
+      {
+        text: '"Trust in the Lord with all your heart and lean not on your own understanding."',
+        ref: '— Proverbs 3:5'
+      },
+      {
+        text: '"Be strong and courageous. Do not be afraid; do not be discouraged, for the Lord your God will be with you wherever you go."',
+        ref: '— Joshua 1:9'
+      },
+      {
+        text: '"For I know the plans I have for you, declares the Lord, plans to prosper you and not to harm you, plans to give you hope and a future."',
+        ref: '— Jeremiah 29:11'
+      }
+    ];
+
+    let currentIndex = 0; // Tracks the current verse being displayed
+
+    /**
+     * Available font sizes to cycle through.
+     * Controlled by the "Change Size" button.
+     */
+    const sizes = ['1.55rem', '1.2rem', '1.85rem', '1rem'];
+    let sizeIndex = 0;
+
+    /**
+     * nextVerse()
+     * Advances to the next verse in the array, wrapping around to the start.
+     * Adds a short fade animation for a smooth transition.
+     */
+    function nextVerse() {
+      const textEl = document.getElementById('verse-text');
+      const refEl  = document.getElementById('verse-ref');
+
+      // Fade out
+      textEl.style.opacity = '0';
+      refEl.style.opacity  = '0';
+
+      setTimeout(() => {
+        // Move to next verse (loop back at end)
+        currentIndex = (currentIndex + 1) % verses.length;
+        textEl.textContent = verses[currentIndex].text;
+        refEl.textContent  = verses[currentIndex].ref;
+
+        // Fade back in
+        textEl.style.opacity = '1';
+        refEl.style.opacity  = '1';
+      }, 400);
+    }
+
+    /**
+     * changeSize()
+     * Cycles through the sizes array to change the font size of the verse text.
+     */
+    function changeSize() {
+      sizeIndex = (sizeIndex + 1) % sizes.length;
+      document.getElementById('verse-text').style.fontSize = sizes[sizeIndex];
+    }
+
+    /**
+     * toggleColorPanel()
+     * Shows or hides the color swatch panel.
+     * Adds an "active" class to the button to indicate the panel is open.
+     */
+    function toggleColorPanel() {
+      const panel = document.getElementById('color-panel');
+      const btn   = document.getElementById('btn-color');
+      panel.classList.toggle('visible');
+      btn.classList.toggle('active');
+    }
+
+    /**
+     * setColor(color)
+     * Changes the color of the verse text to the selected swatch color.
+     * @param {string} color - A CSS color string (hex, rgb, etc.)
+     */
+    function setColor(color) {
+      document.getElementById('verse-text').style.color = color;
+    }
+
+    /**
+     * toggleItalic()
+     * Toggles the font-style of the verse text between italic and normal.
+     * Also toggles the "active" class on the button for visual feedback.
+     */
+    function toggleItalic() {
+      const textEl = document.getElementById('verse-text');
+      const btn    = document.getElementById('btn-italic');
+      const isItalic = textEl.style.fontStyle === 'normal';
+      textEl.style.fontStyle = isItalic ? 'italic' : 'normal';
+      btn.classList.toggle('active');
+    }
+  </script>
+
+</body>
+</html>
